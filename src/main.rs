@@ -1,29 +1,23 @@
-use bitcoin::{FeeRate, Amount, Weight};
-use bitcoin_coin_selection::WeightedUtxo;
+use bitcoin_units::{FeeRate, Amount, Weight};
+use bitcoin_coin_selection::{WeightedUtxo};
 use bitcoin_coin_selection::select_coins;
-
-#[derive(Debug)]
-pub struct Utxo {
-    pub value: Amount,
-    pub satisfaction_weight: Weight,
-}
-
-impl WeightedUtxo for Utxo {
-    fn satisfaction_weight(&self) -> Weight { self.satisfaction_weight }
-    fn value(&self) -> Amount { self.value }
-}
+use bitcoin_coin_selection::errors::SelectionError::*;
 
 fn main() {
-    let value = Amount::from_sat(314);
-    let satisfaction_weight = Weight::ZERO;
-
-    let utxo = Utxo { value, satisfaction_weight };
+    let utxo_amt = Amount::from_sat_u32(314);
+    let utxo = WeightedUtxo::new(utxo_amt, Weight::ZERO, FeeRate::ZERO, FeeRate::ZERO).unwrap();
     let pool = vec![utxo];
 
-    let target = value;
-    let coins = select_coins(target, Amount::ZERO, FeeRate::ZERO, FeeRate::ZERO, &pool);
+    let target = utxo_amt;
+    let coins = select_coins(target, Amount::ZERO, Weight::ZERO, &pool);
 
-    if let Some(result) = coins {
-        println!("result found: {:?}", result);
+    match coins {
+        Ok((i, utxos)) => println!("solution found: {:?} in {} iterations", utxos, i),
+        Err(InsufficentFunds) => println!("insufficent funds"),
+        Err(IterationLimitReached) => {},
+        Err(Overflow(_)) => println!("addition overflow"),
+        Err(ProgramError) => println!("un-expected result"),
+        Err(SolutionNotFound) => println!("solution not found"),
+        Err(MaxWeightExceeded) => println!("max weight exceeded"),
     }
 }

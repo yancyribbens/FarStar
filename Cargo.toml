@@ -5,5 +5,5 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-bitcoin-coin-selection = { version = "0.8.2", features = ["rand"] }
-bitcoin-units = "1.0.0-rc.0"
+bitcoin = "0.32.7"
+bitcoin-coin-selection = { git = "https://github.com/p2pderivatives/rust-bitcoin-coin-selection", rev = "df0aeb53ccc8b712c8ac04c9b4a6ce77b5e3fcc8", features = ["rand"] }
